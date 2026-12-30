@@ -1,0 +1,40 @@
+# Preset 01: One-Way Stealth Bridge - Paper Issuer Configuration
+# Drop into Server A (Paper 1.20.5+): plugins/ChunkVisa/config.yml
+
+mode: ISSUER
+issuer-id: server-a-hub
+locale: en_US
+ticket-ttl-seconds: 15
+private-key-file: keys/issuer_ed25519.key
+public-key-file: keys/issuer_ed25519.pub
+auto-generate-keys: true
+
+groups:
+  partner-showcase:
+    - showcase
+
+targets:
+  showcase:
+    # Must match Server B Velocity verifier server-id
+    target-aud: partner-event-b
+    host: event.partner-b.example
+    port: 25565
+    group: partner-showcase
+    permission: ""
+    cooldown-seconds: 15
+    allowed-player-groups: []
+    badge-id: guest-a
+    group-tags:
+      - bridge-a
+    ip-binding: SUBNET_V4_24_V6_64
+    allow-return: false
+    bedrock-host: ""
+    bedrock-port: 19132
+    enabled: true
+
+receiver-companion:
+  enabled: false
+  federated-prefix: "~"
+  auto-deop-unexpected-federated-visitors: true
+  explicit-federated-admins: []
+  check-enforce-secure-profile: true

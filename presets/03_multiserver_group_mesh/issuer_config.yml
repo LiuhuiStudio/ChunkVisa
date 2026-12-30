@@ -1,0 +1,123 @@
+# Preset 03: Multi-Server Group Mesh - Paper Issuer & Receiver Companion
+# Deploy on Hub / Regional Gateway Paper Servers: plugins/ChunkVisa/config.yml
+
+mode: DUAL
+issuer-id: network-core-01
+locale: en_US
+ticket-ttl-seconds: 15
+private-key-file: keys/issuer_ed25519.key
+public-key-file: keys/issuer_ed25519.pub
+auto-generate-keys: true
+
+# Declarative server groups: `/cvisa go event-servers` round-robins across enabled members.
+groups:
+  event-servers:
+    - event-01
+    - event-02
+  creative-ring:
+    - creative-eu
+    - creative-us
+  partner-hubs:
+    - guild-partner
+
+targets:
+  event-01:
+    target-aud: event-01
+    host: event1.mesh.example
+    port: 25565
+    group: event-servers
+    permission: ""
+    cooldown-seconds: 10
+    allowed-player-groups: []
+    badge-id: mesh-core
+    group-tags:
+      - core-network
+      - event-pass
+    ip-binding: SUBNET_V4_24_V6_64
+    allow-return: true
+    bedrock-host: bedrock-event1.mesh.example
+    bedrock-port: 19132
+    enabled: true
+
+  event-02:
+    target-aud: event-02
+    host: event2.mesh.example
+    port: 25565
+    group: event-servers
+    permission: ""
+    cooldown-seconds: 10
+    allowed-player-groups: []
+    badge-id: mesh-core
+    group-tags:
+      - core-network
+      - event-pass
+    ip-binding: SUBNET_V4_24_V6_64
+    allow-return: true
+    bedrock-host: bedrock-event2.mesh.example
+    bedrock-port: 19132
+    enabled: true
+
+  creative-eu:
+    target-aud: creative-eu
+    host: creative-eu.mesh.example
+    port: 25565
+    group: creative-ring
+    permission: "chunkvisa.target.creative"
+    cooldown-seconds: 15
+    allowed-player-groups:
+      - builders
+      - staff
+    badge-id: builder-eu
+    group-tags:
+      - core-network
+      - creative-build
+    ip-binding: SUBNET_V4_24_V6_64
+    allow-return: true
+    bedrock-host: ""
+    bedrock-port: 19132
+    enabled: true
+
+  creative-us:
+    target-aud: creative-us
+    host: creative-us.mesh.example
+    port: 25565
+    group: creative-ring
+    permission: "chunkvisa.target.creative"
+    cooldown-seconds: 15
+    allowed-player-groups:
+      - builders
+      - staff
+    badge-id: builder-us
+    group-tags:
+      - core-network
+      - creative-build
+    ip-binding: SUBNET_V4_24_V6_64
+    allow-return: true
+    bedrock-host: ""
+    bedrock-port: 19132
+    enabled: true
+
+  guild-partner:
+    target-aud: partner-guild-01
+    host: play.guild-partner.example
+    port: 25565
+    group: partner-hubs
+    permission: "chunkvisa.target.partner"
+    cooldown-seconds: 20
+    allowed-player-groups:
+      - verified-members
+    badge-id: mesh-ally
+    group-tags:
+      - partner-exchange
+    ip-binding: SUBNET_V4_24_V6_64
+    allow-return: true
+    bedrock-host: ""
+    bedrock-port: 19132
+    enabled: true
+
+receiver-companion:
+  enabled: true
+  federated-prefix: "~"
+  auto-deop-unexpected-federated-visitors: true
+  explicit-federated-admins: []
+  check-enforce-secure-profile: true

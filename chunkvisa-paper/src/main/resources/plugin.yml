@@ -1,0 +1,33 @@
+name: ChunkVisa
+version: '1.0.0'
+main: com.mrgratitudemc.chunkvisa.paper.PaperVisaPlugin
+api-version: '1.20.5'
+description: Zero-Trust Cross-Proxy Signed Transfer and Server Federation Issuer & Receiver Companion
+authors:
+  - MrGratitudeMC
+softdepend:
+  - floodgate
+  - ViaVersion
+
+commands:
+  chunkvisa:
+    description: Manage ChunkVisa signed transfers, server groups, and issuer keys
+    aliases:
+      - cvisa
+      - cvgo
+      - pvisa
+    usage: /<command> <go|groups|send|keygen|status|reload>
+
+permissions:
+  chunkvisa.*:
+    description: Grants access to all ChunkVisa commands
+    default: op
+    children:
+      chunkvisa.go: true
+      chunkvisa.admin: true
+  chunkvisa.go:
+    description: Allows players to initiate signed transfers and list available destinations
+    default: true
+  chunkvisa.admin:
+    description: Allows administrative transfer dispatch, key generation, status inspection, and reload
+    default: op

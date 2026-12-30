@@ -1,0 +1,68 @@
+# Preset 03: Multi-Server Group Mesh - Velocity Verifier Configuration
+# Deploy on Regional Event Node `event-01` Velocity Proxy: plugins/chunkvisa/config.yml
+
+server-id: event-01
+locale: en_US
+clock-skew-seconds: 5
+cookie-timeout-ms: 1500
+max-pending-per-ip: 3
+max-nonce-entries: 150000
+check-virtual-host-port: false
+
+allow-unsigned-transfers-as-online: false
+require-ticket-for-all-transfers: true
+
+identity:
+  prefix: "~"
+  protected-usernames: []
+  ops-json-path: ""
+  strip-mismatched-identified-key: true
+
+return-signing:
+  private-key-file: keys/private.key
+  public-key-file: keys/public.key
+
+issuers:
+  # Internal hub belonging to your own multi-proxy mesh (TrustTier: SELF)
+  network-core-01:
+    public-key-ed25519: "<PASTE_NETWORK_CORE_01_PUBLIC_KEY_BASE64>"
+    trust-tier: SELF
+    # Safe default: preserves full Mojang online-mode authentication on arrival.
+    upstream-session-policy: MOJANG_STRICT
+    # Double-lock compliance guard for advanced self-hosted delegated federation.
+    operator-eula-compliance-confirmed: false
+    ip-binding: SUBNET_V4_24_V6_64
+    max-concurrent-visitors: 250
+    allow-return: true
+    allow-retransfer: true
+    return-endpoint: "hub.mesh.example:25565"
+    return-target-aud: "network-core-01"
+    allowed-source-groups:
+      - core-network
+      - event-pass
+    open-window: ""
+    target-backend-server: event-lobby
+    badge-template: "[Core]"
+
+  # External allied community invited during scheduled weekend events (TrustTier: ALLY)
+  ally-guild-hub:
+    public-key-ed25519: "<PASTE_ALLY_GUILD_PUBLIC_KEY_BASE64>"
+    trust-tier: ALLY
+    # Safe default: preserves full Mojang online-mode authentication on arrival.
+    upstream-session-policy: MOJANG_STRICT
+    # Double-lock compliance guard for advanced self-hosted delegated federation.
+    operator-eula-compliance-confirmed: false
+    ip-binding: SUBNET_V4_24_V6_64
+    max-concurrent-visitors: 60
+    allow-return: true
+    allow-retransfer: false
+    return-endpoint: "play.guild-partner.example:25565"
+    return-target-aud: "partner-guild-01"
+    allowed-source-groups:
+      - partner-exchange
+    # Optional schedule window (UTC) restricting partner visits to event hours.
+    # Supported formats: "HH:mm-HH:mm UTC" or "Sat,Sun 16:00-23:59 UTC"
+    # (supports overnight ranges such as "22:00-06:00 UTC" and end time "24:00").
+    open-window: "Sat 16:00-23:59 UTC"
+    target-backend-server: event-lobby
+    badge-template: "[Guild Ally]"

@@ -1,0 +1,11 @@
+{
+  "id": "chunkvisa",
+  "name": "ChunkVisa",
+  "version": "1.0.0",
+  "description": "Zero-Trust Cross-Proxy Signed Transfer and Server Federation",
+  "authors": [
+    "MrGratitudeMC"
+  ],
+  "dependencies": [],
+  "main": "com.mrgratitudemc.chunkvisa.velocity.VelocityVisaPlugin"
+}

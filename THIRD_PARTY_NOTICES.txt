@@ -1,0 +1,41 @@
+ChunkVisa Core v1.0.0 - Third-Party Notices
+===========================================
+
+ChunkVisa Core is licensed under the MIT License (see LICENSE).
+All runtime platform APIs are compileOnly dependencies provided by the host server
+and are NOT shaded into the distributed JARs:
+
+1. Velocity API (com.velocitypowered:velocity-api)
+   License: MIT License
+   Copyright (c) Velocity Contributors (PaperMC)
+
+2. Netty (io.netty:netty-buffer, netty-transport, netty-common, netty-handler)
+   License: Apache License 2.0
+   Copyright (c) The Netty Project
+
+3. Adventure API & MiniMessage (net.kyori:adventure-*)
+   License: MIT License
+   Copyright (c) KyoriPowered
+
+4. Paper API (io.papermc.paper:paper-api)
+   License: GNU General Public License v3.0 only (GPL-3.0-only, upstream Paper API)
+   Boundary: Strictly compileOnly against public Bukkit/Paper API surfaces provided
+   by the host server at runtime. Zero Paper API classes, server internals, NMS,
+   or CraftBukkit code are bundled or shaded into release JARs.
+
+5. SnakeYAML (org.yaml:snakeyaml) & Gson (com.google.code.gson:gson) & Guava / Guice
+   License: Apache License 2.0
+
+6. SQLite JDBC (org.xerial:sqlite-jdbc, runtime-provided when available)
+   License: Apache License 2.0
+
+7. JDK 21 Standard Library Ed25519 (JEP 339)
+   Provided by the host Java runtime (Java 21 / Java 25).
+
+Dependency & Bundling Boundary:
+- ChunkVisa release JARs bundle/shade ZERO GPL-3.0 code or third-party dependencies.
+- chunkvisa-velocity compiles strictly against MIT velocity-api and Apache-2.0
+  Netty/Guice (zero velocity-proxy internals, zero PacketEvents).
+- chunkvisa-paper compiles strictly against host-provided Paper API (GPL-3.0-only,
+  compileOnly public Bukkit/Paper API surface; zero NMS/CraftBukkit imports, zero
+  compile-time ViaVersion or PlaceholderAPI dependencies).

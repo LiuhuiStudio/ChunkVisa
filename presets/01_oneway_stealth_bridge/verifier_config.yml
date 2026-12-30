@@ -1,0 +1,42 @@
+# Preset 01: One-Way Stealth Bridge - Velocity Verifier Configuration
+# Drop into Server B (Velocity 3.4+): plugins/chunkvisa/config.yml
+
+server-id: partner-event-b
+locale: en_US
+clock-skew-seconds: 5
+cookie-timeout-ms: 1500
+max-pending-per-ip: 3
+max-nonce-entries: 100000
+check-virtual-host-port: false
+
+# Protect accepts-transfers=true: every incoming transfer must carry a valid Ed25519 ticket.
+allow-unsigned-transfers-as-online: false
+require-ticket-for-all-transfers: true
+
+identity:
+  prefix: "~"
+  protected-usernames: []
+  ops-json-path: ""
+  strip-mismatched-identified-key: true
+
+issuers:
+  server-a-hub:
+    # Paste Base64 public key printed by `/cvisa keygen` on Server A:
+    public-key-ed25519: "<PASTE_SERVER_A_PUBLIC_KEY_BASE64>"
+    trust-tier: GUEST
+    # Safe default: preserves full Mojang online-mode authentication on arrival.
+    upstream-session-policy: MOJANG_STRICT
+    # Double-lock compliance guard for advanced self-hosted delegated federation.
+    # Leave false unless operating an explicitly compliant self-hosted federation.
+    operator-eula-compliance-confirmed: false
+    ip-binding: SUBNET_V4_24_V6_64
+    max-concurrent-visitors: 40
+    allow-return: false
+    allow-retransfer: false
+    return-endpoint: ""
+    return-target-aud: ""
+    allowed-source-groups:
+      - bridge-a
+    open-window: ""
+    target-backend-server: showcase
+    badge-template: "[Partner A]"

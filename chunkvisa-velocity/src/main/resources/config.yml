@@ -1,0 +1,94 @@
+# ==============================================================================
+# ChunkVisa Velocity Verifier Configuration (v1.0.0)
+# Zero-Trust Cross-Proxy Signed Transfer and Server Federation
+# ==============================================================================
+#
+# IMPORTANT: Ensure 'accepts-transfers = true' is enabled in velocity.toml so
+# Velocity accepts Minecraft 1.20.5+ transfer handshakes (intent = TRANSFER).
+
+# Unique destination audience identifier (target_aud) for this Velocity proxy.
+# Partner hubs must specify this exact server-id when issuing signed transfer tickets.
+server-id: "velocity-verifier-1"
+
+# Active language bundle:
+#   Use "auto" to auto-detect from the host JVM locale, or pick any bundled code:
+#   en_US, zh_CN, zh_TW, ja_JP, ko_KR, es_ES, pt_BR, ru_RU, de_DE
+#   Default files are extracted into plugins/chunkvisa/lang/ for custom overrides.
+locale: "en_US"
+
+# Maximum tolerated clock skew between issuer and verifier in seconds (0..5).
+clock-skew-seconds: 5
+
+# Timeout in milliseconds waiting for client LOGIN cookie responses (200..5000).
+cookie-timeout-ms: 1500
+
+# Maximum concurrent in-flight LOGIN cookie verifications allowed per client IP.
+max-pending-per-ip: 3
+
+# Hard capacity ceiling for the strict TTL one-time nonce replay store.
+# Unexpired nonces are never evicted; reaching capacity fails closed.
+max-nonce-entries: 200000
+
+# Set to true only when clients connect directly to this proxy's exact public port
+# without SRV records or reverse-proxy port translation.
+check-virtual-host-port: false
+
+# When true, incoming transfer connections without a ChunkVisa cookie continue
+# through standard Mojang online-mode authentication.
+allow-unsigned-transfers-as-online: true
+
+# When true, ALL incoming transfer handshakes must present a valid signed ChunkVisa
+# ticket; unsigned transfers are denied immediately.
+require-ticket-for-all-transfers: false
+
+# Identity isolation and collision protection settings for delegated federation mode.
+identity:
+  # Username prefix applied when an issuer uses verified delegated sessions.
+  # Avoid '.' if you also run Floodgate, as '.' is Floodgate's default Bedrock prefix.
+  prefix: "~"
+
+  # Usernames that can never be impersonated by delegated federated sessions.
+  protected-usernames: []
+
+  # Optional absolute path to a backend server's ops.json for automatic operator protection.
+  ops-json-path: ""
+
+  # Clears mismatched client IdentifiedKey objects when rewriting delegated profiles.
+  strip-mismatched-identified-key: true
+
+# Optional local Ed25519 keypair used to JIT-sign return tickets for '/cvisa return'.
+# Generate with '/cvisa keygen'.
+return-signing:
+  private-key-file: "keys/private.key"
+  public-key-file: "keys/public.key"
+
+# Declarative server groups for administrative organization and routing metadata.
+groups:
+  default-backends:
+    - "lobby"
+
+# Trusted federated upstream issuers keyed by logical issuerId.
+# Each issuer uses its own Ed25519 public key and independent policy controls.
+#
+# Session policy options:
+#   MOJANG_STRICT       - Default. Verifies signed transfer origin and preserves full
+#                         Mojang online-mode authentication on arrival.
+#   FEDERATED_DELEGATED - Self-hosted federation mode trusting the upstream issuer's
+#                         Ed25519 attestation for delegated session handoff. Requires
+#                         explicit operator-eula-compliance-confirmed: true below.
+issuers: {}
+#  partner-hub-1:
+#    public-key-ed25519: "REPLACE_WITH_BASE64_X509_ED25519_PUBLIC_KEY"
+#    trust-tier: ALLY
+#    upstream-session-policy: MOJANG_STRICT
+#    operator-eula-compliance-confirmed: false
+#    ip-binding: SUBNET_V4_24_V6_64
+#    max-concurrent-visitors: 50
+#    allow-return: true
+#    allow-retransfer: false
+#    return-endpoint: "hub.example.net:25565"
+#    return-target-aud: "partner-hub-1"
+#    allowed-source-groups: []
+#    open-window: ""
+#    target-backend-server: "lobby"
+#    badge-template: "[Partner]"

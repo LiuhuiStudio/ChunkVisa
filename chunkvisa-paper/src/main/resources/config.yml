@@ -1,0 +1,116 @@
+# ============================================================================
+# ChunkVisa Core v1.0.0 - Paper Issuer & Receiver Companion Configuration
+# Zero-Trust Cross-Proxy Signed Transfer & Server Federation (1.20.5 - 26.4.1)
+# ============================================================================
+
+# Operating mode:
+#   ISSUER   - Signs and dispatches outgoing Ed25519 transfer cookies + transfers
+#   RECEIVER - Runs only the lightweight receiver safety companion on a backend server
+#   DUAL     - Runs both Issuer and Receiver Companion (recommended for paired networks)
+mode: ISSUER
+
+# Logical identifier for this issuer node (safe chars: [a-zA-Z0-9._-]).
+# Must match the key under issuers on partner Velocity verifiers.
+issuer-id: hub-main
+
+# Localization bundle:
+#   Use "auto" to auto-detect from the host JVM locale, or pick any bundled code:
+#   en_US, zh_CN, zh_TW, ja_JP, ko_KR, es_ES, pt_BR, ru_RU, de_DE
+#   Default files are extracted into plugins/ChunkVisa/lang/ for custom overrides.
+locale: en_US
+
+# Signed ticket lifetime in seconds (default 15, hard cap 30).
+ticket-ttl-seconds: 15
+
+# Ed25519 asymmetric keypair paths (relative to plugins/ChunkVisa/).
+# NEVER share the private key file; only paste the public key into partner verifiers.
+private-key-file: keys/issuer_ed25519.key
+public-key-file: keys/issuer_ed25519.pub
+
+# Automatically generate an Ed25519 keypair on first boot if files are missing.
+auto-generate-keys: true
+
+# Declarative server groups for round-robin or logical routing via /cvisa go <group>.
+groups:
+  event-servers:
+    - event-01
+    - event-02
+  creative-ring:
+    - creative-eu
+
+# Transfer targets selectable via /cvisa go <alias> or /cvisa send <player> <alias>.
+targets:
+  event-01:
+    # Must match the partner Velocity verifier's server-id.
+    target-aud: event-01
+    # Public hostname and port the client reconnects to during transfer.
+    host: event1.example.org
+    port: 25565
+    # Logical group name (optional, links to groups above).
+    group: event-servers
+    # Optional permission gate required for /cvisa go (bypassed by /cvisa send).
+    permission: ""
+    # Per-player departure cooldown in seconds.
+    cooldown-seconds: 10
+    # Optional permission-group whitelist; player needs chunkvisa.group.<name>.
+    allowed-player-groups: []
+    # Safe badge identifier (strictly ^[a-z0-9_-]{1,16}$).
+    badge-id: hub-visitor
+    # Safe group tags embedded in the signed ticket for verifier policy routing.
+    group-tags:
+      - federation-hub
+    # Client IP fingerprint binding: NONE | SUBNET_V4_24_V6_64 | STRICT_IP
+    ip-binding: SUBNET_V4_24_V6_64
+    # Whether this issuer requests return-ticket support from the partner verifier.
+    allow-return: true
+    # Optional friendly Bedrock UDP endpoint guide when Floodgate players trigger a transfer.
+    bedrock-host: ""
+    bedrock-port: 19132
+    enabled: true
+
+  event-02:
+    target-aud: event-02
+    host: event2.example.org
+    port: 25565
+    group: event-servers
+    permission: ""
+    cooldown-seconds: 10
+    allowed-player-groups: []
+    badge-id: hub-visitor
+    group-tags:
+      - federation-hub
+    ip-binding: SUBNET_V4_24_V6_64
+    allow-return: true
+    bedrock-host: ""
+    bedrock-port: 19132
+    enabled: false
+
+  creative-eu:
+    target-aud: creative-eu
+    host: creative.example.org
+    port: 25565
+    group: creative-ring
+    permission: "chunkvisa.target.creative"
+    cooldown-seconds: 15
+    allowed-player-groups:
+      - builders
+    badge-id: builder
+    group-tags:
+      - creative-ally
+    ip-binding: NONE
+    allow-return: true
+    bedrock-host: ""
+    bedrock-port: 19132
+    enabled: false
+
+# Thin receiver-side safety guard (active automatically when mode is RECEIVER or DUAL).
+receiver-companion:
+  enabled: false
+  # Prefix assigned by the Velocity verifier to isolated federated visitor names.
+  federated-prefix: "~"
+  # Immediately revoke OP on join if a prefixed federated visitor unexpectedly has OP.
+  auto-deop-unexpected-federated-visitors: true
+  # Optional explicit allowlist of federated admin names or UUIDs permitted to hold OP.
+  explicit-federated-admins: []
+  # Log startup diagnostics if server.properties has enforce-secure-profile=true.
+  check-enforce-secure-profile: true

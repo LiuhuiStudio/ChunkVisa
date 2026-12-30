@@ -1,0 +1,66 @@
+# Preset 02: Bidirectional Paired Networks - Velocity Verifier Configuration
+# Deploy on Community Beta Velocity (and mirror issuers on Community Alpha Velocity)
+
+server-id: community-beta
+locale: en_US
+clock-skew-seconds: 5
+cookie-timeout-ms: 1500
+max-pending-per-ip: 3
+max-nonce-entries: 100000
+check-virtual-host-port: false
+
+allow-unsigned-transfers-as-online: false
+require-ticket-for-all-transfers: true
+
+identity:
+  prefix: "~"
+  protected-usernames: []
+  ops-json-path: ""
+  strip-mismatched-identified-key: true
+
+# Optional return signing keypair used when visitors run /cvisa return on this proxy
+return-signing:
+  private-key-file: keys/private.key
+  public-key-file: keys/public.key
+
+issuers:
+  # 1) Community Alpha Paper Hub key (for outbound `/cvisa go beta` tickets)
+  community-alpha-hub:
+    # Paste Base64 public key printed by `/cvisa keygen` on Community Alpha Paper Hub:
+    public-key-ed25519: "<PASTE_COMMUNITY_ALPHA_HUB_PUBLIC_KEY_BASE64>"
+    trust-tier: ALLY
+    # Safe default: preserves full Mojang online-mode authentication on arrival.
+    upstream-session-policy: MOJANG_STRICT
+    # Double-lock compliance guard for advanced self-hosted delegated federation.
+    operator-eula-compliance-confirmed: false
+    ip-binding: SUBNET_V4_24_V6_64
+    max-concurrent-visitors: 100
+    allow-return: true
+    allow-retransfer: false
+    return-endpoint: "play.alpha.example:25565"
+    return-target-aud: "community-alpha"
+    allowed-source-groups:
+      - sister-alpha
+    open-window: ""
+    target-backend-server: lobby
+    badge-template: "[Alpha]"
+
+  # 2) Community Alpha Velocity Proxy return-signing key (for `/cvisa return` back to Beta)
+  community-alpha:
+    # Paste Base64 public key printed by `/cvisa keygen` on Community Alpha Velocity Proxy:
+    public-key-ed25519: "<PASTE_COMMUNITY_ALPHA_PROXY_PUBLIC_KEY_BASE64>"
+    trust-tier: ALLY
+    # Safe default: preserves full Mojang online-mode authentication on arrival.
+    upstream-session-policy: MOJANG_STRICT
+    # Double-lock compliance guard for advanced self-hosted delegated federation.
+    operator-eula-compliance-confirmed: false
+    ip-binding: SUBNET_V4_24_V6_64
+    max-concurrent-visitors: 100
+    allow-return: false
+    allow-retransfer: false
+    return-endpoint: ""
+    return-target-aud: ""
+    allowed-source-groups: []
+    open-window: ""
+    target-backend-server: lobby
+    badge-template: "[Alpha Return]"
